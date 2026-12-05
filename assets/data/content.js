@@ -1,9 +1,9 @@
-/* 由内容管理台保存 — 2026/12/5 12:37:04 */
+/* 由内容管理台保存 — 2026/12/5 12:48:03 */
 window.SITE_CONTENT = {
   "brand": "zhouyan",
   "artistName": "周岩",
   "hero": {
-    "image": "assets/img/hero.webp",
+    "image": "assets/img/upload-1796446067483-ggji.jpg",
     "eyebrowLeft": "视觉艺术 / VISUAL ARTIST",
     "eyebrowRight": "SHANGHAI · CN — 2026",
     "titleLine1": "IMAGES",
