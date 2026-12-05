@@ -1,4 +1,4 @@
-/* 由内容管理台保存 — 2026/12/5 11:45:32 */
+/* 由内容管理台保存 — 2026/12/5 12:37:04 */
 window.SITE_CONTENT = {
   "brand": "zhouyan",
   "artistName": "周岩",
@@ -52,7 +52,7 @@ window.SITE_CONTENT = {
       "category": "image",
       "year": "2026",
       "meta": "数字影像 · 2026 · 3D 渲染",
-      "image": "assets/img/work-02.webp",
+      "image": "assets/img/upload-1796445417392-wqgw.jpg",
       "alt": "黑色展台上的液态金属造型",
       "ratio": "1 / 1",
       "featured": false,
