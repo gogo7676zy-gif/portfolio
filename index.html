@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LIN YU — 视觉艺术 / 影像作品集</title>
+  <meta name="description" content="林屿（LIN YU），视觉艺术家与影像创作者。摄影、艺术短片、视觉指导。精选图片作品、视频作品与日常记录。">
+  <meta name="theme-color" content="#0b0b0c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b0b0c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='30' fill='%23f2eee6' text-anchor='middle'%3ELY%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="home">
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span></span></div>
+
+  <header class="site-header">
+    <a class="brand" href="index.html" data-brand>LIN YU<sup>®</sup></a>
+    <nav class="nav" id="nav">
+      <a href="index.html" class="is-active">首页</a>
+      <a href="gallery.html">图片作品</a>
+      <a href="films.html">视频作品</a>
+      <a href="journal.html">日常</a>
+    </nav>
+    <div class="header-right">
+      <span class="availability"><i></i>可接受委托</span>
+      <a class="btn-pill" href="#contact">合作洽谈</a>
+      <button class="menu-toggle" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-media">
+        <img src="assets/img/hero.webp" data-bind-src="hero.image" alt="液态金属抽象雕塑，暖色轮廓光" fetchpriority="high">
+      </div>
+      <div class="hero-inner">
+        <div class="hero-top mono">
+          <span data-bind="hero.eyebrowLeft">视觉艺术 / VISUAL ARTIST</span>
+          <span data-bind="hero.eyebrowRight">SHANGHAI · CN — 2026</span>
+        </div>
+        <h1 class="hero-title">
+          <span class="line"><span data-bind="hero.titleLine1">IMAGES</span></span>
+          <span class="line"><span><em data-bind="hero.titleLine2">in silence</em></span></span>
+        </h1>
+        <div class="hero-bottom">
+          <p class="hero-desc">
+            <span data-bind="hero.desc">以光、材质与留白，构建可以被凝视的秩序。</span><br>
+            <strong data-bind="hero.descStrong">摄影 · 艺术短片 · 视觉指导</strong> — <span data-bind="hero.descTail">记录那些尚未被命名的瞬间。</span>
+          </p>
+          <a class="scroll-cue" href="#works"><span data-bind="hero.scrollText">向下浏览</span> <i></i> SCROLL</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>PHOTOGRAPHY</span><span>ART DIRECTION</span><span>FILM</span><span>STILL LIFE</span><span>VISUAL IDENTITY</span><span>EXHIBITION</span>
+        <span>PHOTOGRAPHY</span><span>ART DIRECTION</span><span>FILM</span><span>STILL LIFE</span><span>VISUAL IDENTITY</span><span>EXHIBITION</span>
+      </div>
+    </div>
+
+    <section class="section" id="works">
+      <div class="section-head" data-reveal>
+        <div>
+          <span class="mono">01 — 精选作品</span>
+          <h2>Selected <em>Works</em></h2>
+        </div>
+        <a class="link-more" href="gallery.html">
+          全部图片作品
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 12 12 1M4 1h8v8"/></svg>
+        </a>
+      </div>
+      <div class="works-grid" id="homeWorks"></div>
+    </section>
+
+    <section class="film-feature">
+      <div class="section-head" data-reveal>
+        <div>
+          <span class="mono">02 — 影像作品</span>
+          <h2>Moving <em>Images</em></h2>
+        </div>
+        <a class="link-more" href="films.html">
+          全部视频作品
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 12 12 1M4 1h8v8"/></svg>
+        </a>
+      </div>
+      <a class="film-banner" id="homeFilm" href="#" data-reveal></a>
+    </section>
+
+    <section class="about" id="about">
+      <div class="about-head">
+        <span class="mono">03 — 关于</span>
+        <span class="mono">PROFILE / 2019 — 2026</span>
+      </div>
+
+      <h2 class="about-statement" data-reveal>
+        <span data-bind="about.statementA">在光与影之间，</span><br>寻找<em data-bind="about.statementB">安静的秩序</em>。
+      </h2>
+
+      <div class="about-grid">
+        <div class="about-copy" id="aboutCopy" data-reveal></div>
+        <figure class="about-figure" data-reveal>
+          <img data-bind-src="about.image" data-bind-alt="about.imageAlt" src="assets/img/journal-01.webp" alt="工作室桌面">
+          <figcaption>
+            <span data-bind="about.imageCaption">MY STUDIO — SHANGHAI</span>
+            <span data-bind="about.imageCoords">35°13′N 121°28′E</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="stats" id="aboutStats" data-reveal></div>
+    </section>
+
+    <section class="section" id="services">
+      <div class="section-head" data-reveal>
+        <div>
+          <span class="mono">04 — 合作方式</span>
+          <h2>What I <em>Do</em></h2>
+        </div>
+        <span class="mono">SELECTED SERVICES</span>
+      </div>
+      <div class="services-list" id="servicesList"></div>
+    </section>
+
+    <section class="clients">
+      <div class="clients-inner" id="clientsInner"></div>
+    </section>
+
+    <section class="contact" id="contact">
+      <span class="mono">05 — 联系</span>
+      <div class="contact-grid" data-reveal>
+        <div>
+          <h2><span data-bind="contact.title1">LET'S</span><br><em data-bind="contact.title2">TALK.</em></h2>
+          <p class="contact-note">
+            <span data-bind="contact.note1">有一个想认真完成的项目？</span><br>
+            <span data-bind="contact.note2">欢迎写信告诉我你的想法、时间与预算范围，我会在 48 小时内回复。</span>
+          </p>
+          <a class="email-link" data-email-link href="mailto:hello@linyu.studio">
+            <span data-bind="contact.email">hello@linyu.studio</span>
+            <svg width="15" height="15" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 12 12 1M4 1h8v8"/></svg>
+          </a>
+        </div>
+        <div class="contact-aside" id="contactRows"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 <span data-bind="brand">LIN YU</span> STUDIO<span class="dot">●</span>ALL RIGHTS RESERVED</span>
+    <span>DESIGNED &amp; BUILT BY <span data-bind="brand">LIN YU</span></span>
+    <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">BACK TO TOP ↑</a>
+  </footer>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lb-close" type="button" aria-label="关闭">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 2l12 12M14 2L2 14"/></svg>
+    </button>
+    <div class="lb-stage">
+      <img src="" alt="">
+      <div class="lb-caption"><h3></h3><p></p></div>
+    </div>
+    <button class="lb-nav lb-prev" type="button" aria-label="上一张">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M10 3 5 8l5 5"/></svg>
+    </button>
+    <button class="lb-nav lb-next" type="button" aria-label="下一张">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M6 3l5 5-5 5"/></svg>
+    </button>
+  </div>
+
+  <div class="video-modal" id="videoModal" aria-hidden="true" role="dialog" aria-label="视频播放">
+    <button class="vm-close" type="button" aria-label="关闭">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 2l12 12M14 2L2 14"/></svg>
+    </button>
+    <div class="video-stage">
+      <video id="modalVideo" controls playsinline preload="none"></video>
+      <div class="video-meta"><strong></strong><span></span></div>
+    </div>
+  </div>
+
+  <script src="assets/data/content.js"></script>
+  <script src="assets/js/render.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

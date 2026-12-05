@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>内容管理 — LIN YU STUDIO</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0b0b0c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/studio.css">
+</head>
+<body>
+  <header class="s-bar">
+    <div class="s-brand">
+      <a href="index.html">LIN YU<sup>®</sup></a>
+      <span>STUDIO / 内容管理</span>
+    </div>
+    <div class="s-bar-right">
+      <span class="s-status" id="saveState">正在载入</span>
+      <button class="s-btn s-btn--ghost" type="button" id="connectBtn">连接项目文件夹</button>
+      <button class="s-btn" type="button" id="previewBtn">预览</button>
+      <button class="s-btn" type="button" id="exportBtn">导出</button>
+      <button class="s-btn s-btn--primary" type="button" id="saveProjectBtn">保存到项目</button>
+    </div>
+  </header>
+
+  <div class="s-notice" id="notice">
+    <span>首次使用请点击「连接项目文件夹」，选择 <b>portfolio</b> 根目录（包含 index.html 的文件夹）。连接后，上传图片与保存都会直接写入项目；保存后在对话里说「发布」即可上线。</span>
+    <button type="button" id="noticeClose" aria-label="关闭提示">×</button>
+  </div>
+
+  <div class="s-layout">
+    <aside class="s-side">
+      <nav id="tabs">
+        <button type="button" data-tab="basic" class="is-active">基础信息</button>
+        <button type="button" data-tab="works">图片作品</button>
+        <button type="button" data-tab="films">视频作品</button>
+        <button type="button" data-tab="journal">日常</button>
+        <button type="button" data-tab="about">关于</button>
+        <button type="button" data-tab="services">服务 / 客户</button>
+        <button type="button" data-tab="contact">联系</button>
+      </nav>
+      <div class="s-side-foot">
+        <button type="button" id="resetBtn" class="s-link">恢复线上版本</button>
+        <a class="s-link" href="index.html" target="_blank" rel="noopener">查看网站 ↗</a>
+      </div>
+    </aside>
+
+    <main class="s-main" id="panel"></main>
+  </div>
+
+  <div class="s-toast" id="toast" role="status"></div>
+
+  <script src="assets/data/content.js"></script>
+  <script src="assets/js/studio.js"></script>
+</body>
+</html>

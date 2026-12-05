@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>图片作品 — LIN YU</title>
+  <meta name="description" content="林屿的图片作品：建筑、静物、夜景与抽象影像研究。">
+  <meta name="theme-color" content="#0b0b0c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b0b0c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='30' fill='%23f2eee6' text-anchor='middle'%3ELY%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="gallery">
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span></span></div>
+
+  <header class="site-header">
+    <a class="brand" href="index.html" data-brand>LIN YU<sup>®</sup></a>
+    <nav class="nav" id="nav">
+      <a href="index.html">首页</a>
+      <a href="gallery.html" class="is-active">图片作品</a>
+      <a href="films.html">视频作品</a>
+      <a href="journal.html">日常</a>
+    </nav>
+    <div class="header-right">
+      <span class="availability"><i></i>可接受委托</span>
+      <a class="btn-pill" href="index.html#contact">合作洽谈</a>
+      <button class="menu-toggle" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div class="eyebrow">
+        <span>02 — IMAGE WORKS</span>
+        <span>SELECTED 2023 — 2026</span>
+      </div>
+      <h1 class="page-title">Stills<em>&amp; objects</em></h1>
+      <div class="page-intro">
+        <p>
+          从建筑到静物，关于光、材质与秩序的练习。
+          每张照片都保留它诞生时的温度与迟疑。
+        </p>
+        <span class="page-count" id="pageCount">06 WORKS / 点击查看大图</span>
+      </div>
+    </section>
+
+    <section class="gallery-section">
+      <div class="filters" id="galleryFilters" role="group" aria-label="作品筛选"></div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <p class="gallery-empty" id="galleryEmpty" hidden>这个分类下还没有作品。</p>
+    </section>
+
+    <nav class="pager" aria-label="页面导航">
+      <a href="films.html"><span>下一组</span>视频作品 / MOTION <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
+      <a href="journal.html">日常 / JOURNAL <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 <span data-bind="brand">LIN YU</span> STUDIO<span class="dot">●</span>ALL RIGHTS RESERVED</span>
+    <span>DESIGNED &amp; BUILT BY <span data-bind="brand">LIN YU</span></span>
+    <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">BACK TO TOP ↑</a>
+  </footer>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片预览">
+    <button class="lb-close" type="button" aria-label="关闭">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 2l12 12M14 2L2 14"/></svg>
+    </button>
+    <div class="lb-stage">
+      <img src="" alt="">
+      <div class="lb-caption"><h3></h3><p></p></div>
+    </div>
+    <button class="lb-nav lb-prev" type="button" aria-label="上一张">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M10 3 5 8l5 5"/></svg>
+    </button>
+    <button class="lb-nav lb-next" type="button" aria-label="下一张">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M6 3l5 5-5 5"/></svg>
+    </button>
+  </div>
+
+  <div class="video-modal" id="videoModal" aria-hidden="true" role="dialog" aria-label="视频播放">
+    <button class="vm-close" type="button" aria-label="关闭">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 2l12 12M14 2L2 14"/></svg>
+    </button>
+    <div class="video-stage">
+      <video id="modalVideo" controls playsinline preload="none"></video>
+      <div class="video-meta"><strong></strong><span></span></div>
+    </div>
+  </div>
+
+  <script src="assets/data/content.js"></script>
+  <script src="assets/js/render.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
