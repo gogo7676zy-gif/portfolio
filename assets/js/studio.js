@@ -4,17 +4,22 @@
 
   var BASE = window.SITE_CONTENT || {};
   var DRAFT_KEY = "site-draft";
+  var GH_KEY = "gh-config";
+  var DEFAULT_GH = { owner: "gogo7676zy-gif", repo: "portfolio", branch: "main" };
   var state = mergeDefaults(clone(BASE), readDraft());
   var activeTab = "basic";
   var dirty = false;
   var saveTimer = null;
   var previewMap = {};
-  var projectRoot = null;
-  var lastSaved = "";
+  var pendingUploads = {};
+  var publishing = false;
 
   var panel = document.getElementById("panel");
   var saveState = document.getElementById("saveState");
   var toastEl = document.getElementById("toast");
+  var settingsModal = document.getElementById("settingsModal");
+  var ghStatus = document.getElementById("ghStatus");
+  var publishBtn = document.getElementById("publishBtn");
   var tabs = Array.prototype.slice.call(document.querySelectorAll("#tabs button"));
 
   /* ---------- utils ---------- */
@@ -138,7 +143,9 @@
     var v = getPath(path) || "";
     var src = previewMap[path] || v;
     var preview = src
-      ? '<img src="' + esc(src) + '" alt="">'
+      ? (kind === "video"
+          ? '<video src="' + esc(src) + '" muted playsinline preload="metadata"></video>'
+          : '<img src="' + esc(src) + '" alt="">')
       : (kind === "video" ? "NO VIDEO" : "NO IMAGE");
     var action = kind === "video" ? "upload-video" : "upload-image";
     return '<div class="s-field s-field--full"><label>' + label + '</label><div class="s-media">' +
@@ -147,12 +154,13 @@
       '<input type="text" data-path="' + path + '" value="' + esc(v) + '" placeholder="' +
       (kind === "video" ? "assets/video/xxx.mp4" : "assets/img/xxx.webp") + '">' +
       '<div class="s-media-actions">' +
-      '<button class="s-mini-btn" type="button" data-action="' + action + '" data-path="' + path + '">上传并写入项目</button>' +
+      '<button class="s-mini-btn" type="button" data-action="' + action + '" data-path="' + path + '">' +
+      (kind === "video" ? "上传视频" : "上传图片") + "</button>" +
       (v ? '<button class="s-mini-btn" type="button" data-action="open-media" data-path="' + path + '">打开预览</button>' : "") +
       "</div><span class=\"s-hint\">" +
       (kind === "video"
-        ? "视频会原样写入 assets/video。"
-        : "图片会自动压缩并写入 assets/img。首次上传需先连接项目文件夹。") +
+        ? "视频会原样上传到 assets/video（建议小于 50MB）。上传后请勿刷新页面。"
+        : "图片会压缩后上传到 assets/img。上传后请勿刷新页面，发布时一起提交。") +
       "</span></div></div></div>";
   }
 
@@ -222,7 +230,7 @@
     }).join("");
 
     return head("WORKS / 02", "图片作品", list.length + " 件") +
-      '<p class="s-sub">上传新图片需先连接项目文件夹。首页会按「精选 + 排序」取前 4 件。</p>' +
+      '<p class="s-sub">上传的新图片会在发布时一起提交到 GitHub。首页会按「精选 + 排序」取前 4 件。</p>' +
       cards +
       '<button class="s-add" type="button" data-action="add" data-collection="works">+ 添加作品</button>';
   }
@@ -572,66 +580,44 @@
     });
   }
 
-  async function ensureProject() {
-    if (projectRoot) return projectRoot;
-    if (!window.showDirectoryPicker) {
-      throw new Error("当前浏览器不支持写入本地文件，请使用 Chrome / Edge");
-    }
-    var handle = await window.showDirectoryPicker({ mode: "readwrite", id: "ly-project" });
-    try {
-      var assets = await handle.getDirectoryHandle("assets");
-      await assets.getDirectoryHandle("data");
-      await assets.getDirectoryHandle("img");
-    } catch (e) {
-      throw new Error("请选择 portfolio 项目根目录（里面有 index.html）");
-    }
-    projectRoot = handle;
-    storeHandle(handle);
-    document.getElementById("connectBtn").textContent = "已连接项目 ✓";
-    return handle;
+  function mediaName(ext) {
+    return "upload-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6) + "." + ext;
   }
 
   async function uploadMedia(path, kind) {
-    var root;
-    try {
-      if (!projectRoot) toast("请先在弹窗中选择 portfolio 项目文件夹");
-      root = await ensureProject();
-    } catch (err) {
-      toast(err && err.message ? err.message : "请先连接项目文件夹");
-      return;
-    }
-
-    var file = await pickFile(kind === "video" ? "video/mp4,video/quicktime" : "image/*");
+    var file = await pickFile(kind === "video" ? "video/mp4,video/quicktime,video/webm" : "image/*");
     if (!file) return;
 
     try {
-      var assets = await root.getDirectoryHandle("assets");
-      var dirName = kind === "video" ? "video" : "img";
-      var dir = await assets.getDirectoryHandle(dirName);
-      var name;
       var blob;
+      var name;
+      var dirName;
 
       if (kind === "video") {
-        var ext = (file.name.split(".").pop() || "mp4").toLowerCase();
-        name = "upload-" + Date.now() + "." + ext;
+        var ext = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "");
+        name = mediaName(ext || "mp4");
+        dirName = "assets/video";
         blob = file;
+        if (blob.size > 90 * 1024 * 1024) {
+          toast("视频太大，GitHub 单文件上限 100MB");
+          return;
+        }
       } else {
-        name = "upload-" + Date.now() + ".jpg";
+        name = mediaName("jpg");
+        dirName = "assets/img";
         blob = await resizeImage(file, 1800);
-        previewMap[path] = URL.createObjectURL(blob);
       }
 
-      var fh = await dir.getFileHandle(name, { create: true });
-      var w = await fh.createWritable();
-      await w.write(blob);
-      await w.close();
+      var full = dirName + "/" + name;
+      pendingUploads[full] = { blob: blob };
+      previewMap[path] = URL.createObjectURL(blob);
 
-      setPath(path, "assets/" + dirName + "/" + name);
+      setPath(path, full);
       markDirty();
       render();
-      toast("已写入 assets/" + dirName + "/" + name);
+      toast("已加入待发布队列：" + full + "（发布后才会写入仓库）");
     } catch (err) {
-      toast(err && err.message ? err.message : "写入失败");
+      toast(err && err.message ? err.message : "上传失败");
     }
   }
 
@@ -640,22 +626,204 @@
       "window.SITE_CONTENT = " + JSON.stringify(state, null, 2) + ";\n";
   }
 
-  async function saveToProject() {
+  /* ---------- GitHub settings ---------- */
+
+  function getConfig() {
+    var c = {};
+    try { c = JSON.parse(localStorage.getItem(GH_KEY) || "{}") || {}; } catch (e) { c = {}; }
+    return {
+      owner: String(c.owner || DEFAULT_GH.owner).trim(),
+      repo: String(c.repo || DEFAULT_GH.repo).trim(),
+      branch: String(c.branch || DEFAULT_GH.branch).trim(),
+      token: String(c.token || "").trim()
+    };
+  }
+
+  function setConfig(cfg) {
+    try { localStorage.setItem(GH_KEY, JSON.stringify(cfg)); } catch (e) {}
+  }
+
+  function refreshGhStatus() {
+    var c = getConfig();
+    ghStatus.textContent = c.token
+      ? "令牌已保存 · " + c.owner + "/" + c.repo + "@" + c.branch
+      : "尚未保存令牌";
+    ghStatus.className = "s-modal-status" + (c.token ? " is-ok" : "");
+  }
+
+  function openSettings() {
+    var c = getConfig();
+    document.getElementById("ghOwner").value = c.owner;
+    document.getElementById("ghRepo").value = c.repo;
+    document.getElementById("ghBranch").value = c.branch;
+    var tok = document.getElementById("ghToken");
+    tok.value = "";
+    tok.placeholder = c.token ? "已保存 · 留空则保持不变" : "github_pat_...";
+    refreshGhStatus();
+    settingsModal.hidden = false;
+  }
+
+  function closeSettings() {
+    settingsModal.hidden = true;
+  }
+
+  function saveSettings() {
+    var owner = document.getElementById("ghOwner").value.trim();
+    var repo = document.getElementById("ghRepo").value.trim();
+    var branch = document.getElementById("ghBranch").value.trim() || "main";
+    var input = document.getElementById("ghToken").value.trim();
+    var token = input || getConfig().token;
+
+    if (!owner || !repo) { toast("请填写 owner 与 repository"); return; }
+    if (!token) { toast("请粘贴 GitHub 访问令牌"); return; }
+
+    setConfig({ owner: owner, repo: repo, branch: branch, token: token });
+    refreshGhStatus();
+    closeSettings();
+    updateReadyStatus();
+    toast("GitHub 设置已保存（仅存于本机浏览器）");
+  }
+
+  function clearSettings() {
+    if (!confirm("清除本机保存的 GitHub 令牌与设置？")) return;
+    try { localStorage.removeItem(GH_KEY); } catch (e) {}
+    document.getElementById("ghToken").value = "";
+    refreshGhStatus();
+    toast("已清除 GitHub 设置");
+  }
+
+  function updateReadyStatus() {
+    if (publishing) return;
+    var c = getConfig();
+    if (!c.token) setStatus("请先设置 GitHub", "is-dirty");
+    else if (dirty) setStatus("草稿 · 未发布", "is-dirty");
+    else setStatus("就绪 · 未发布", "");
+  }
+
+  /* ---------- GitHub publish ---------- */
+
+  function bytesToBase64(bytes) {
+    var binary = "";
+    var CHUNK = 0x8000;
+    for (var i = 0; i < bytes.length; i += CHUNK) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+    }
+    return btoa(binary);
+  }
+
+  async function api(method, path, body) {
+    var cfg = getConfig();
+    var res = await fetch("https://api.github.com" + path, {
+      method: method,
+      headers: {
+        "Authorization": "Bearer " + cfg.token,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Content-Type": "application/json"
+      },
+      body: body ? JSON.stringify(body) : undefined
+    });
+
+    if (!res.ok) {
+      var msg = "";
+      try { var data = await res.json(); msg = data.message || ""; } catch (e) {}
+      if (res.status === 401) msg = "令牌无效或已过期";
+      if (res.status === 403) msg = msg || "令牌权限不足，需要 Contents: write";
+      if (res.status === 404) msg = "找不到仓库或分支，请检查 GitHub 设置";
+      if (res.status === 409 || res.status === 422) msg = "远端已有新提交，请重试";
+      throw new Error(msg || ("HTTP " + res.status));
+    }
+    return res.json();
+  }
+
+  async function createBlob(repoPath, bytes) {
+    var data = await api("POST", repoPath + "/git/blobs", {
+      content: bytesToBase64(bytes),
+      encoding: "base64"
+    });
+    return data.sha;
+  }
+
+  async function publish() {
+    if (publishing) return;
+    var cfg = getConfig();
+    if (!cfg.token) {
+      openSettings();
+      toast("请先填写 GitHub 设置");
+      return;
+    }
+
+    publishing = true;
+    publishBtn.disabled = true;
+    publishBtn.textContent = "发布中…";
+
     try {
-      var root = await ensureProject();
-      var assets = await root.getDirectoryHandle("assets");
-      var data = await assets.getDirectoryHandle("data");
-      var fh = await data.getFileHandle("content.js", { create: true });
-      var w = await fh.createWritable();
-      await w.write(contentFileText());
-      await w.close();
-      lastSaved = JSON.stringify(state);
+      saveDraftNow();
+      var repoPath = "/repos/" + encodeURIComponent(cfg.owner) + "/" + encodeURIComponent(cfg.repo);
+
+      setStatus("正在读取仓库…", "is-dirty");
+      var ref = await api("GET", repoPath + "/git/ref/heads/" + encodeURIComponent(cfg.branch));
+      var headSha = ref.object.sha;
+      var headCommit = await api("GET", repoPath + "/git/commits/" + headSha);
+      var baseTree = headCommit.tree.sha;
+
+      var tree = [];
+
+      setStatus("正在上传 content.js…", "is-dirty");
+      var contentBytes = new TextEncoder().encode(contentFileText());
+      tree.push({
+        path: "assets/data/content.js",
+        mode: "100644",
+        type: "blob",
+        sha: await createBlob(repoPath, contentBytes)
+      });
+
+      var files = Object.keys(pendingUploads);
+      for (var i = 0; i < files.length; i++) {
+        setStatus("正在上传媒体 " + (i + 1) + " / " + files.length + "…", "is-dirty");
+        var buf = await pendingUploads[files[i]].blob.arrayBuffer();
+        tree.push({
+          path: files[i],
+          mode: "100644",
+          type: "blob",
+          sha: await createBlob(repoPath, new Uint8Array(buf))
+        });
+      }
+
+      setStatus("正在提交…", "is-dirty");
+      var newTree = await api("POST", repoPath + "/git/trees", {
+        base_tree: baseTree,
+        tree: tree
+      });
+      var newCommit = await api("POST", repoPath + "/git/commits", {
+        message: "Update content — " + new Date().toLocaleString("zh-CN"),
+        tree: newTree.sha,
+        parents: [headSha]
+      });
+      await api("PATCH", repoPath + "/git/refs/heads/" + encodeURIComponent(cfg.branch), {
+        sha: newCommit.sha,
+        force: false
+      });
+
+      Object.keys(previewMap).forEach(function (k) {
+        URL.revokeObjectURL(previewMap[k]);
+      });
+      pendingUploads = {};
+      previewMap = {};
       dirty = false;
-      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); } catch (e) {}
-      setStatus("已写入项目 · 待重新部署", "is-saved");
-      toast("已保存到 assets/data/content.js，告诉我「发布」即可上线");
+      saveDraftNow();
+      setStatus("已发布 · 约 1 分钟上线", "is-saved");
+
+      var siteUrl = "https://" + cfg.owner + ".github.io/" + cfg.repo + "/";
+      toast("已发布，约 1 分钟上线：" + siteUrl);
+      render();
     } catch (err) {
-      toast(err && err.message ? err.message : "保存失败");
+      setStatus("发布失败", "is-dirty");
+      toast(err && err.message ? err.message : "发布失败");
+    } finally {
+      publishing = false;
+      publishBtn.disabled = false;
+      publishBtn.textContent = "发布到 GitHub";
     }
   }
 
@@ -678,46 +846,6 @@
   function preview() {
     saveDraftNow();
     window.open("index.html?preview=1", "_blank", "noopener");
-  }
-
-  /* ---------- IndexedDB handle ---------- */
-
-  function idb() {
-    return new Promise(function (resolve, reject) {
-      var req = indexedDB.open("ly-studio", 1);
-      req.onupgradeneeded = function () {
-        if (!req.result.objectStoreNames.contains("handles")) {
-          req.result.createObjectStore("handles");
-        }
-      };
-      req.onsuccess = function () { resolve(req.result); };
-      req.onerror = function () { reject(req.error); };
-    });
-  }
-
-  async function storeHandle(handle) {
-    try {
-      var db = await idb();
-      var tx = db.transaction("handles", "readwrite");
-      tx.objectStore("handles").put(handle, "project");
-      tx.oncomplete = function () { db.close(); };
-    } catch (e) {}
-  }
-
-  async function loadHandle() {
-    try {
-      var db = await idb();
-      var handle = await new Promise(function (resolve) {
-        var tx = db.transaction("handles", "readonly");
-        var req = tx.objectStore("handles").get("project");
-        req.onsuccess = function () { resolve(req.result || null); };
-        req.onerror = function () { resolve(null); };
-      });
-      db.close();
-      if (!handle) return null;
-      var perm = await handle.queryPermission({ mode: "readwrite" });
-      return perm === "granted" ? handle : null;
-    } catch (e) { return null; }
   }
 
   /* ---------- events ---------- */
@@ -780,23 +908,29 @@
 
   document.getElementById("previewBtn").addEventListener("click", preview);
   document.getElementById("exportBtn").addEventListener("click", exportFile);
-  document.getElementById("saveProjectBtn").addEventListener("click", saveToProject);
+  publishBtn.addEventListener("click", publish);
+  document.getElementById("settingsBtn").addEventListener("click", openSettings);
+  document.getElementById("settingsClose").addEventListener("click", closeSettings);
+  document.getElementById("ghSave").addEventListener("click", saveSettings);
+  document.getElementById("ghClear").addEventListener("click", clearSettings);
 
-  document.getElementById("connectBtn").addEventListener("click", async function () {
-    try {
-      await ensureProject();
-      toast("项目已连接，可以上传与保存了");
-    } catch (err) {
-      toast(err && err.message ? err.message : "连接失败");
-    }
+  settingsModal.addEventListener("click", function (e) {
+    if (e.target === settingsModal) closeSettings();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !settingsModal.hidden) closeSettings();
   });
 
   document.getElementById("resetBtn").addEventListener("click", function () {
     if (!confirm("放弃所有修改，恢复到线上版本？")) return;
     try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    Object.keys(previewMap).forEach(function (k) { URL.revokeObjectURL(previewMap[k]); });
     state = clone(BASE);
     dirty = false;
     previewMap = {};
+    pendingUploads = {};
+    updateReadyStatus();
     setStatus("已恢复线上版本", "is-dirty");
     render();
     toast("已恢复线上版本");
@@ -808,21 +942,16 @@
 
   window.addEventListener("beforeunload", function (e) {
     saveDraftNow();
-    if (!dirty) return;
+    if (!dirty && !Object.keys(pendingUploads).length) return;
     e.preventDefault();
     e.returnValue = "";
   });
 
   /* ---------- init ---------- */
 
-  (async function init() {
+  (function init() {
     render();
-    setStatus("草稿已载入 · 未发布", "is-dirty");
-    var handle = await loadHandle();
-    if (handle) {
-      projectRoot = handle;
-      document.getElementById("connectBtn").textContent = "已连接项目 ✓";
-    }
+    updateReadyStatus();
     if (JSON.stringify(state) !== JSON.stringify(BASE)) {
       toast("已载入上次的本地草稿");
     }

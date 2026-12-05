@@ -19,15 +19,15 @@
     </div>
     <div class="s-bar-right">
       <span class="s-status" id="saveState">正在载入</span>
-      <button class="s-btn s-btn--ghost" type="button" id="connectBtn">连接项目文件夹</button>
+      <button class="s-btn s-btn--ghost" type="button" id="settingsBtn">GitHub 设置</button>
       <button class="s-btn" type="button" id="previewBtn">预览</button>
       <button class="s-btn" type="button" id="exportBtn">导出</button>
-      <button class="s-btn s-btn--primary" type="button" id="saveProjectBtn">保存到项目</button>
+      <button class="s-btn s-btn--primary" type="button" id="publishBtn">发布到 GitHub</button>
     </div>
   </header>
 
   <div class="s-notice" id="notice">
-    <span>首次使用请点击「连接项目文件夹」，选择 <b>portfolio</b> 根目录（包含 index.html 的文件夹）。连接后，上传图片与保存都会直接写入项目；保存后在对话里说「发布」即可上线。</span>
+    <span>改完内容后点右上角 <b>「发布到 GitHub」</b> 即可上线（约 1 分钟）。首次使用请先点「GitHub 设置」，填写仓库与访问令牌；令牌只保存在本机浏览器，不会上传到任何服务器。</span>
     <button type="button" id="noticeClose" aria-label="关闭提示">×</button>
   </div>
 
@@ -52,6 +52,27 @@
   </div>
 
   <div class="s-toast" id="toast" role="status"></div>
+
+  <div class="s-modal" id="settingsModal" hidden>
+    <div class="s-modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="s-modal-head">
+        <h2 id="settingsTitle">GitHub 设置</h2>
+        <button type="button" class="s-modal-close" id="settingsClose" aria-label="关闭">×</button>
+      </div>
+      <p class="s-hint">用于把内容直接发布到 GitHub Pages。令牌需要 <b>Contents: write</b> 权限，只保存在本机浏览器。可先按默认值使用，仓库已预填。</p>
+      <div class="s-grid">
+        <div class="s-field"><label>OWNER</label><input type="text" id="ghOwner" placeholder="gogo7676zy-gif" autocomplete="off"></div>
+        <div class="s-field"><label>REPOSITORY</label><input type="text" id="ghRepo" placeholder="portfolio" autocomplete="off"></div>
+        <div class="s-field"><label>BRANCH</label><input type="text" id="ghBranch" placeholder="main" autocomplete="off"></div>
+        <div class="s-field"><label>ACCESS TOKEN</label><input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="off"></div>
+      </div>
+      <div class="s-modal-status" id="ghStatus"></div>
+      <div class="s-modal-actions">
+        <button type="button" class="s-mini-btn" id="ghClear">清除令牌</button>
+        <button type="button" class="s-btn s-btn--primary" id="ghSave">保存设置</button>
+      </div>
+    </div>
+  </div>
 
   <script src="assets/data/content.js"></script>
   <script src="assets/js/studio.js"></script>
